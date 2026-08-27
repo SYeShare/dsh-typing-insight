@@ -1,0 +1,35 @@
+name: Bug report
+description: 报告问题（请勿在 issue 中粘贴输入文本内容——插件本地脱敏，但请保持隐私习惯）
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      placeholder: 1.0.0-rc.1
+    validations:
+      required: true
+  - type: input
+    id: dsh
+    attributes:
+      label: DSH Desktop 版本
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象描述
+      description: 发生了什么？期望是什么？如何复现？
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: /typing status 输出
+      description: 粘贴 status 命令输出（不含文本内容）
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: DSH 日志或插件故障信息（不含文本内容）

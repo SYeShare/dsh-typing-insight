@@ -1,0 +1,7 @@
+const D = require('better-sqlite3')
+const os = require('os'), p = require('path')
+const db = new D(p.join(os.homedir(), '.dsh', 'data', 'typing-insight', 'catalog.sqlite'), { readonly: true })
+const rows = db.prepare("SELECT app_key, process_name FROM app_registry WHERE process_name LIKE 'pid-%' OR app_key IS NULL").all()
+console.log('PID_ROWS', rows.length)
+for (const r of rows.slice(0, 12)) console.log(' ', JSON.stringify(r))
+db.close()

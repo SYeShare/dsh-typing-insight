@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>e2e7-win</title></head>
+<body style="font-family:sans-serif;padding:20px">
+<div id="editor" contenteditable="true" style="border:1px solid #888;min-height:120px;padding:8px;font-size:16px" autofocus></div>
+<script>
+var ED = document.getElementById('editor');
+var PORT = 18723;
+var SEQ = 0;
+function post(t, extra) {
+  try {
+    var ae = document.activeElement;
+    var payload = { seq: ++SEQ, t: t, ts: Date.now(),
+      aeTag: ae ? ae.tagName : 'none', aeId: ae ? (ae.id || '') : '',
+      aeIsEd: ae === ED, len: (ED.textContent || '').length, txt: (ED.textContent || '').slice(0, 60) };
+    if (extra) for (var k in extra) payload[k] = extra[k];
+    fetch('http://127.0.0.1:' + PORT + '/evt', { method: 'POST', mode: 'cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) }).catch(function () {});
+  } catch (e) {}
+}
+window.addEventListener('focus', function (e) { post('focus', { tgt: e.target === ED ? 'editor' : (e.target.tagName || 'win') }); }, true);
+window.addEventListener('blur', function (e) { post('blur', { tgt: e.target === ED ? 'editor' : (e.target.tagName || 'win') }); }, true);
+ED.addEventListener('keydown', function (e) { post('keydown', { key: e.key, code: e.code }); });
+ED.addEventListener('beforeinput', function (e) { post('beforeinput', { it: e.inputType, data: e.data || '' }); });
+ED.addEventListener('input', function (e) { post('input', { it: e.inputType }); });
+ED.addEventListener('compositionstart', function () { post('compositionstart'); });
+ED.addEventListener('compositionupdate', function () { post('compositionupdate'); });
+ED.addEventListener('compositionend', function () { post('compositionend'); });
+ED.focus();
+post('ready');
+var lastCmdSeq = -1;
+function pollCmd() {
+  try {
+    fetch('http://127.0.0.1:' + PORT + '/cmd').then(function (r) { return r.json(); }).then(function (c) {
+      if (c && c.seq && c.seq !== lastCmdSeq) {
+        lastCmdSeq = c.seq;
+        post('server-cmd', { cmd: c.cmd });
+        if (c.cmd === 'type:ascii') {
+          try {
+            ED.focus();
+            document.execCommand('insertText', false, 'abc123');
+            post('exec-insertText', { len: (ED.textContent || '').length, txt: (ED.textContent || '').slice(0, 60) });
+          } catch (e) { post('exec-fail', { err: String(e) }); }
+        }
+      }
+    }).catch(function () {});
+  } catch (e) {}
+}
+setInterval(pollCmd, 600);
+setInterval(function () { post('heartbeat'); }, 800);
+</script></body></html>

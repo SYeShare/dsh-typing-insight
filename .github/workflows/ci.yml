@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Syntax gate
+        run: node scripts/verify-release.mjs
+      - name: Regression (unit suites)
+        run: npm test
+      # E2E 需要真实桌面焦点，保留为人工发布门，不在此运行
+  pack:
+    runs-on: windows-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Verify release hygiene
+        run: npm run verify:release
+      - name: Dry-run pack
+        run: npm pack --dry-run --json
+      # TODO(发布前): Authenticode 签名（.pfx 存 CI Secret）→ 重算 SHA-256 → SBOM → GitHub Release / npm publish（tag next）

@@ -1,0 +1,84 @@
+{
+  "name": "@sharelights/dsh-typing-insight",
+  "version": "1.0.0-rc.1",
+  "description": "DSH input recorder & analyzer: local text capture (keyboard + UIA), daily/weekly stats, topic analysis and report export for daily reports. Privacy-first: local-only, password fields excluded, sensitive data redacted.",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "typing",
+    "keyboard",
+    "input",
+    "statistics",
+    "activity-tracker",
+    "local-first",
+    "privacy"
+  ],
+  "author": "sushare",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SYeShare/dsh-typing-insight.git"
+  },
+  "homepage": "https://github.com/SYeShare/dsh-typing-insight#readme",
+  "bugs": {
+    "url": "https://github.com/SYeShare/dsh-typing-insight/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "lib/",
+    "vendor/",
+    "native/win32-x64/typing-insight-uia.exe",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "RELEASE.md",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node scripts/run-regression.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "prepack": "npm run verify:release"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "dependencies": {
+    "node-gyp-build": "^4.8.4"
+  }
+}
