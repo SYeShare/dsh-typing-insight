@@ -703,16 +703,13 @@ namespace TypingInsightUia
         static Candidate FindCandidate(AutomationElement focus)
         {
             if (focus == null) return null;
-            // 0) 焦点不是输入框时，优先锁定输入框（防止把文档/对话页面当作输入源，采集助手回答与界面内容）
+            // 0) Document 级焦点（对话页面/文档）优先锁定其子孙中的输入框，防止把页面内容当输入采集
             try
             {
-                if (focus.Current.ControlType != ControlType.Edit)
+                if (focus.Current.ControlType == ControlType.Document)
                 {
                     var ed = FindDescendantCandidate(focus, focus.Current.ProcessId);
                     if (ed != null && ed.Element != null && ed.Element.Current.ControlType == ControlType.Edit) return ed;
-                    // 输入框可能是焦点元素的兄弟而非子孙：从顶层窗口再搜一次
-                    var rc = FindCandidateFromRoot(focus);
-                    if (rc != null && rc.Element != null && rc.Element.Current.ControlType == ControlType.Edit) return rc;
                 }
             }
             catch { }
