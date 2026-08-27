@@ -12,7 +12,7 @@
 
 | 文件 | SHA-256 |
 | --- | --- |
-| native/win32-x64/typing-insight-uia.exe（32768 字节，14:11 构建） | `c4883dd56434dbc3a3d5e640aac0ee5ca5812b432aaa66cce34ab667b998241b` |
+| native/win32-x64/typing-insight-uia.exe（33280 字节，Edit 优先候选链构建） | `bcf9748cca3f3cf38753741f93717895799136c0373764b919c1d745fd41bb1d` |
 
 发布前需重新生成：helper 重建后 `sha256sum native/win32-x64/typing-insight-uia.exe` 并更新本表；正式发布时应补充插件目录打包后的整包校验和与 SBOM。
 

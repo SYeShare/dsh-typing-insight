@@ -703,6 +703,19 @@ namespace TypingInsightUia
         static Candidate FindCandidate(AutomationElement focus)
         {
             if (focus == null) return null;
+            // 0) 焦点不是输入框时，优先锁定输入框（防止把文档/对话页面当作输入源，采集助手回答与界面内容）
+            try
+            {
+                if (focus.Current.ControlType != ControlType.Edit)
+                {
+                    var ed = FindDescendantCandidate(focus, focus.Current.ProcessId);
+                    if (ed != null && ed.Element != null && ed.Element.Current.ControlType == ControlType.Edit) return ed;
+                    // 输入框可能是焦点元素的兄弟而非子孙：从顶层窗口再搜一次
+                    var rc = FindCandidateFromRoot(focus);
+                    if (rc != null && rc.Element != null && rc.Element.Current.ControlType == ControlType.Edit) return rc;
+                }
+            }
+            catch { }
             // 1) 焦点元素 TextPattern（Pattern 可用即接受，允许初始文本为空——修复空输入框死锁）
             TextPattern tp;
             if (TryTextPattern(focus, out tp)) return new Candidate { Element = focus, Source = "text", CanSubscribe = true };
@@ -771,6 +784,7 @@ namespace TypingInsightUia
                 var queue = new Queue<AutomationElement>();
                 queue.Enqueue(root);
                 int budget = 256;
+                Candidate docFallback = null;
                 while (queue.Count > 0 && budget-- > 0)
                 {
                     var node = queue.Dequeue();
@@ -789,9 +803,22 @@ namespace TypingInsightUia
                                 if (ct == ControlType.Edit || ct == ControlType.Document)
                                 {
                                     TextPattern rtp;
-                                    if (TryTextPattern(child, out rtp)) return new Candidate { Element = child, Source = "text", CanSubscribe = true };
-                                    ValuePattern rvp;
-                                    if (TryValuePattern(child, out rvp)) return new Candidate { Element = child, Source = "value", CanSubscribe = false };
+                                    if (TryTextPattern(child, out rtp))
+                                    {
+                                        var cand = new Candidate { Element = child, Source = "text", CanSubscribe = true };
+                                        if (ct == ControlType.Edit) return cand;
+                                        if (docFallback == null) docFallback = cand;
+                                    }
+                                    else
+                                    {
+                                        ValuePattern rvp;
+                                        if (TryValuePattern(child, out rvp))
+                                        {
+                                            var cand = new Candidate { Element = child, Source = "value", CanSubscribe = false };
+                                            if (ct == ControlType.Edit) return cand;
+                                            if (docFallback == null) docFallback = cand;
+                                        }
+                                    }
                                 }
                                 if (budget > 0) queue.Enqueue(child);
                             }
@@ -800,6 +827,7 @@ namespace TypingInsightUia
                         child = next;
                     }
                 }
+                return docFallback;
             }
             catch { }
             return null;
@@ -810,7 +838,8 @@ namespace TypingInsightUia
             var walker = TreeWalker.RawViewWalker;
             var queue = new Queue<AutomationElement>();
             queue.Enqueue(focus);
-            int budget = 64;
+            int budget = 96;
+            Candidate docFallback = null;
             while (queue.Count > 0 && budget-- > 0)
             {
                 var node = queue.Dequeue();
@@ -830,9 +859,22 @@ namespace TypingInsightUia
                             if (ct == ControlType.Edit || ct == ControlType.Document)
                             {
                                 TextPattern ctp;
-                                if (TryTextPattern(child, out ctp)) return new Candidate { Element = child, Source = "text", CanSubscribe = true };
-                                ValuePattern cvp;
-                                if (TryValuePattern(child, out cvp)) return new Candidate { Element = child, Source = "value", CanSubscribe = false };
+                                if (TryTextPattern(child, out ctp))
+                                {
+                                    var cand = new Candidate { Element = child, Source = "text", CanSubscribe = true };
+                                    if (ct == ControlType.Edit) return cand;
+                                    if (docFallback == null) docFallback = cand;
+                                }
+                                else
+                                {
+                                    ValuePattern cvp;
+                                    if (TryValuePattern(child, out cvp))
+                                    {
+                                        var cand = new Candidate { Element = child, Source = "value", CanSubscribe = false };
+                                        if (ct == ControlType.Edit) return cand;
+                                        if (docFallback == null) docFallback = cand;
+                                    }
+                                }
                             }
                             if (budget > 0) queue.Enqueue(child);
                         }
@@ -841,7 +883,7 @@ namespace TypingInsightUia
                     child = next;
                 }
             }
-            return null;
+            return docFallback;
         }
 
         static List<IntPtr> collected = new List<IntPtr>();
