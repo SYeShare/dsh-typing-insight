@@ -1,6 +1,6 @@
 {
   "name": "@sharelights/dsh-typing-insight",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "DSH input recorder & analyzer: local text capture (keyboard + UIA), daily/weekly stats, topic analysis and report export for daily reports. Privacy-first: local-only, password fields excluded, sensitive data redacted.",
   "type": "module",
   "main": "lib/index.js",
