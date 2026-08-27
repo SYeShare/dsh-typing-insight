@@ -76,7 +76,7 @@
 - 包清理：files 白名单 + .npmignore 双重排除；npm pack 实测 66 个文件（lib 12 + vendor 44 + helper + 文档），无数据库/日志/测试残留/旧 helper/C# 源码；scripts/verify-release.mjs 作为 prepack 门（版本一致/唯一 helper/校验和/无密钥/体积上限/vendor 仅 win32-x64），scripts/run-regression.mjs 为 npm test 入口。
 - vendor 化原生依赖：better-sqlite3 / uiohook-napi / @node-rs/jieba 的 win32-x64 预编译产物随包分发，安装零构建脚本。已在全新 typing-rc profile 用 dsh plugin add 实测：安装成功、无 ERR_PNPM_IGNORED_BUILDS、插件树冷启动（10 工具 + /typing/api + sqlite/jieba 加载 + helper 就位 + 零残留）、dsh plugin remove 卸载干净、数据目录保留。
 - 首次授权：全新安装默认未授权（hook/UIA 不启动），面板显示隐私摘要与「开始采集」确认；存量配置自动迁移为已授权。
-- 发布身份：npm 包名 @sharelights/dsh-typing-insight（作用域版），发布者 sharelights；GitHub 仓库 https://github.com/SYeShare/dsh-typing-insight（author: sushare）。RC 安装命令：dsh plugin add @sharelights/dsh-typing-insight@next。**发布记录：1.0.0-rc.1 → next（2026-08-27）；1.0.0-rc.2 → next（2026-08-27，修复文档级焦点误采助手回答）；latest 标签已按 RC 策略移除，安装必须显式 @next。**
+- 发布身份：npm 包名 @sharelights/dsh-typing-insight（作用域版），发布者 sharelights；GitHub 仓库 https://github.com/SYeShare/dsh-typing-insight（author: sushare）。RC 安装命令：dsh plugin add @sharelights/dsh-typing-insight@next。**发布记录：1.0.0-rc.1 → next（2026-08-27）；1.0.0-rc.2 → next（2026-08-27，修复文档级焦点误采助手回答）；npm 注册表不允许删除 latest 标签（E400），RC 期 latest 保持 npm 首次发布自动设置的值、不向其发布；安装必须显式 @next，1.0.0 发布时用 --tag latest 归位。**
 - 发布方式：npm 已移除 Classic/Automation Token，**首次手动发布**用账号登录（npm login + 2FA），不传递 token；后续 CI 发布走 GitHub Actions Secret 或 **npm Trusted Publishing（OIDC）**。RC 阶段打 next 标签，不占 latest。
 - 待办（发布前人工确认）：① helper Authenticode 签名（当前未签名，仅 rc/beta 标签）；② 无源码、无 VS 工具链的干净机器安装复验；③ CI Secret 扫描 / SBOM / npm audit。
 
