@@ -32,7 +32,7 @@
 
 ## 安全与审计
 
-- helper（typing-insight-uia.exe）SHA-256：\`004c30ea2df84c0f61fbf5f1cbbb74d0754664d1a2377d02d55845e129cce0a7\`（源码：native/uia/Program.cs，可复现构建）。
+- helper（typing-insight-uia.exe）SHA-256：\`6f0701d19109b7719d95add73b200c448b407feb3b270748f89c9846f0143473\`（源码：native/uia/Program.cs，可复现构建）。
 - **当前 helper 未做 Authenticode 签名** —— 本版本定位为 RC（next 标签），正式版将补充签名。
 - RC 测试报告：https://github.com/SYeShare/dsh-typing-insight/blob/main/docs/RC-TEST-REPORT.md
 - 已知限制与未实现清单：见仓库 RELEASE.md §7/§10（加密 FR-022、模型摘要、友好名、钩子自动重试等，均已文档化）。

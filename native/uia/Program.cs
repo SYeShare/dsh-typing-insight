@@ -703,13 +703,16 @@ namespace TypingInsightUia
         static Candidate FindCandidate(AutomationElement focus)
         {
             if (focus == null) return null;
-            // 0) Document 级焦点（对话页面/文档）优先锁定其子孙中的输入框，防止把页面内容当输入采集
+            // 0) Document 级焦点（对话页面/文档）优先锁定输入框，防止把页面内容当输入采集
             try
             {
                 if (focus.Current.ControlType == ControlType.Document)
                 {
                     var ed = FindDescendantCandidate(focus, focus.Current.ProcessId);
                     if (ed != null && ed.Element != null && ed.Element.Current.ControlType == ControlType.Edit) return ed;
+                    // 输入框可能是焦点元素的兄弟：从顶层窗口选「可聚焦且面积最大」的 Edit
+                    var be = FindBestRootEdit(focus);
+                    if (be != null) return be;
                 }
             }
             catch { }
@@ -766,6 +769,65 @@ namespace TypingInsightUia
             if (w != IntPtr.Zero) return new Candidate { Hwnd = w, Source = "win32", CanSubscribe = false };
             // 9) IME 通道兜底：无 UIA 支持的封闭渲染（微信 MMUI/Qt 等）——轮询输入法提交串
             return new Candidate { Element = focus, Source = "ime", CanSubscribe = false };
+        }
+
+        // Document 级焦点时，从顶层窗口选「可聚焦且面积最大」的 Edit（会话输入框通常为窗口内最大编辑区）
+        static Candidate FindBestRootEdit(AutomationElement focus)
+        {
+            try
+            {
+                int pid = focus.Current.ProcessId;
+                IntPtr hwnd = new IntPtr(focus.Current.NativeWindowHandle);
+                if (hwnd == IntPtr.Zero) hwnd = GetForegroundWindow();
+                if (hwnd == IntPtr.Zero) return null;
+                var root = AutomationElement.FromHandle(hwnd);
+                var walker = TreeWalker.RawViewWalker;
+                var queue = new Queue<AutomationElement>();
+                queue.Enqueue(root);
+                int budget = 300;
+                Candidate best = null;
+                double bestArea = 0;
+                while (queue.Count > 0 && budget-- > 0)
+                {
+                    var node = queue.Dequeue();
+                    AutomationElement child = null;
+                    try { child = walker.GetFirstChild(node); } catch { }
+                    while (child != null)
+                    {
+                        budget--;
+                        AutomationElement next = null;
+                        try { next = walker.GetNextSibling(child); } catch { }
+                        try
+                        {
+                            if (child.Current.ProcessId == pid && !child.Current.IsPassword && child.Current.ControlType == ControlType.Edit)
+                            {
+                                bool kb = true;
+                                try { kb = child.Current.IsKeyboardFocusable; } catch { }
+                                bool enabled = true;
+                                try { enabled = child.Current.IsEnabled; } catch { }
+                                if (kb && enabled)
+                                {
+                                    Candidate cand = null;
+                                    TextPattern btp;
+                                    if (TryTextPattern(child, out btp)) cand = new Candidate { Element = child, Source = "text", CanSubscribe = true };
+                                    else { ValuePattern bvp; if (TryValuePattern(child, out bvp)) cand = new Candidate { Element = child, Source = "value", CanSubscribe = false }; }
+                                    if (cand != null)
+                                    {
+                                        double area = 0;
+                                        try { var rct = child.Current.BoundingRectangle; if (!rct.IsEmpty) area = rct.Width * rct.Height; } catch { }
+                                        if (area > bestArea) { bestArea = area; best = cand; }
+                                    }
+                                }
+                            }
+                            if (budget > 0) queue.Enqueue(child);
+                        }
+                        catch { }
+                        child = next;
+                    }
+                }
+                return best;
+            }
+            catch { return null; }
         }
 
         static Candidate FindCandidateFromRoot(AutomationElement focus)
