@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.3（2026-08-28）
+
+- **修复发布包身份一致性（关键）**：bundle 声明（cordis.patch.yml）与客户端模块注册 id（client.js）改为作用域包名 @sharelights/dsh-typing-insight，与 package.json/依赖名三方对齐。rc.2 的 npm 包在新机器安装会导致 DSH 启动校验失败（profile package identity is invalid），本版修复。
+
 ## 1.0.0-rc.2（2026-08-27）
 
 - 修复：文档级焦点误采助手回答/页面内容（helper 候选链 Edit 优先：Document 焦点优先锁定子孙或顶层窗口中最优输入框；E2E 严格断言保持全绿）
